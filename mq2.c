@@ -1,17 +1,11 @@
+
 #include<lpc21xx.h> 
-#include "header.h" 
-float temp_sensor(void) 
+#include"header.h" 
+unsigned int mq2_fun() 
 { 
-unsigned int adc_value; 
-int i; 
-float vout,temp,sum=0.0,avg; 
-for(i=0;i<30;i++) 
-{ 
-adc_value=adc_read(1); 
-vout=(adc_value*3.3)/1023.0; 
-temp=vout*100.0; 
-sum+=temp; 
-} 
-avg=sum/30.0; 
-return avg ; 
+unsigned int adc_val; 
+adc_init(); 
+uart0_init(9600); 
+adc_val=adc_read(3); 
+return adc_val; 
 } 
