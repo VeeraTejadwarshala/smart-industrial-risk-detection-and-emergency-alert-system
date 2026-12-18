@@ -62,18 +62,23 @@ By using hardware interrupts, the microcontroller stays responsive at all times 
 ### C. Analog-to-Digital Converter (`adc.c`)
 Microcontrollers only understand digital numbers (`1`s and `0`s), whereas sensors like the temperature and gas sensors output smooth, varying electrical voltages. This module turns on the LPC2129's built-in Analog-to-Digital Converter (ADC), selects the requested sensor channel, waits for the voltage measurement to finish, and hands back a clean 10-bit digital number that the program can evaluate.
 
-### D. Sensor Reading & Filtering (`temp_sensor.c` & `mq2.c`)
+### D. Analog Sensor Reading & Filtering (`temp_sensor.c` & `mq2.c`)
 These two modules handle the raw data coming from the analog sensors:
 * **Temperature Module:** Reads the temperature sensor 30 times in rapid succession, converts those electrical readings into real degrees Celsius, and averages them together so random electrical noise never causes a false alarm.
 * **Gas Module:** Reads the current gas concentration value from the MQ-2 sensor and passes it straight to the main decision-making loop.
 
-### E. Computer Serial Communication (`uart0.c`)
+### E. Digital Sensor Detection — Flame & Vibration (Handled Directly in `main.c` & `header.h`)
+Unlike the temperature and gas sensors, the **KY-026 Flame Sensor** and **SW-420 Vibration Sensor** are digital sensors, so they do not need separate driver files or analog-to-digital conversion:
+* **Flame Sensor Logic:** Connected directly to a digital input pin (`P0.8`), the sensor normally outputs a high signal when the area is safe. The moment an open flame is detected, the sensor pulls the pin low, and the main program immediately triggers the fire LED, sounds the buzzer, and prints a flame alert on the screen.
+* **Vibration Sensor Logic:** Connected directly to another digital input pin (`P0.2`), the sensor stays low while machinery runs smoothly. When abnormal shaking or impact occurs, the sensor sends a high signal, prompting the main program to light up the vibration warning LED and log a vibration alert.
+
+### F. Computer Serial Communication (`uart0.c`)
 This module enables the microcontroller to talk to a PC over a serial connection at a standard speed of **9600 bits per second**. Because the serial port only sends one text character at a time, this module includes helper routines that break down full sentences, whole numbers, and decimal temperature values into individual characters so they appear neatly on the serial monitor screen.
 
-### F. Main Decision & Alert Controller (`main.c`)
+### G. Main Decision & Alert Controller (`main.c`)
 This is the core control loop where everything comes together:
 1. **Startup:** When powered on, the microcontroller initializes the sensors, serial communication, and background timer, and ensures all warning LEDs and buzzers start in the **OFF** state.
-2. **Continuous Decision Making:** The program constantly watches for the scheduled signals from the timer. Whenever a sensor's turn arrives, it reads the sensor, compares the value against the safe limit, turns the corresponding warning LED or buzzer **ON** or **OFF**, and prints the live status to the PC screen.
+2. **Continuous Decision Making:** The program constantly watches for the scheduled signals from the timer. Whenever a sensor's turn arrives, it checks the reading (analog or digital), compares it against the safe condition, turns the corresponding warning LED or buzzer **ON** or **OFF**, and prints the live status to the PC screen.
 
 ---
 
