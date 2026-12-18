@@ -43,7 +43,7 @@ The system is built around the **LPC2129 microcontroller**, which acts as the br
 
 ---
 
-## 3. How the Software Works (Module-by-Module Explanation)
+## 3. Software part and Driver codes
 
 The firmware is organized into separate, easy-to-manage modules, where each part handles one specific job in the system. Here is what happens inside each part of the code in plain terms:
 
